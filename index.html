@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Generador de juntas de evaluación · IES Acci 2026/27</title>
+<meta name="claude:search" content="Generador de horarios para juntas de evaluación de un instituto: reparte grupos de ESO, Bachillerato y FP en 5 o 6 líneas de aulas por día, muestra una matriz de coincidencias de profesorado y marca los cruces.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--fg:#1d2433;--mut:#667085;--card:#fff;--bd:#d9d6cc;--ac:#1f5fbf;--acf:#fff;--warn:#fff1cc;--warnb:#d99a00;--ok:#e4f4e6;--bad:#fde4e1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181f;--fg:#e8eaf0;--mut:#9aa3b5;--card:#1e222c;--bd:#343a49;--ac:#6ea2ff;--acf:#0d1424;--warn:#3d3210;--warnb:#d9a400;--ok:#183021;--bad:#44201c}}
+:root[data-theme=dark]{--bg:#15181f;--fg:#e8eaf0;--mut:#9aa3b5;--card:#1e222c;--bd:#343a49;--ac:#6ea2ff;--acf:#0d1424;--warn:#3d3210;--warnb:#d9a400;--ok:#183021;--bad:#44201c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1250px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:18px 0 8px}.sub{color:var(--mut);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}.chip b{font-size:16px;display:block}
+.chip.w{background:var(--warn);border-color:var(--warnb)}.chip.o{background:var(--ok)}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd);margin:8px 0 12px}
+nav button{border:0;background:none;color:var(--mut);padding:8px 12px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+button.b,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 8px}
+button.b{cursor:pointer}button.p{background:var(--ac);color:var(--acf);border-color:var(--ac)}select,input{max-width:100%}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+th.lh{color:var(--fg);background:color-mix(in srgb,var(--lc) 35%,var(--card));border-bottom:3px solid var(--lc)}
+td.cell{min-width:150px;background:color-mix(in srgb,var(--lc) 13%,var(--card))}td.cell select{width:100%}
+td.cx{background:var(--warn)}td.cx select{border-color:var(--warnb)}td.off{color:var(--mut);text-align:center}
+.t{font-size:11px;color:var(--mut)}.cf{font-size:11px;color:#b45309}
+@media(prefers-color-scheme:dark){.cf{color:#f5b942}}
+.lk{cursor:pointer;border:0;background:none;padding:0 2px;opacity:.35}.lk.on{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px}.grid label{display:flex;gap:5px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+.tag{padding:1px 6px;border-radius:10px;background:var(--bad);font-size:11px}
+.mx td,.mx th{padding:2px;text-align:center;font-size:11px;min-width:26px;cursor:pointer;border:1px solid var(--bd)}
+.mx th{cursor:default;writing-mode:vertical-rl;transform:rotate(180deg);height:78px}.mx td.n{text-align:left;white-space:nowrap;padding:2px 6px;position:sticky;left:0;background:var(--card);cursor:default;font-weight:600}
+.pill{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);cursor:pointer}
+dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);width:min(680px,94vw)}
+textarea{width:100%;height:180px;font:12px monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f5fbf"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntas ACCI"></head><body><main>
+<h1>Generador de juntas de evaluación</h1>
+<div class="sub">IES Acci · curso 2026/27 · datos del Excel «Estudio para evaluaciones» (43 grupos; solo cuentan las marcas X)</div>
+<div class="bar" id="stats"></div>
+<div class="bar"><button class="b p" onclick="say('Calculando…');setTimeout(()=>auto(1),40)">Generar propuesta</button><button class="b" onclick="auto(0)">Completar pendientes</button><button class="b" onclick="clearAll()">Vaciar calendario</button><button class="b" onclick="openIO()">Exportar / importar</button><button class="b" onclick="resetAll()">Restaurar datos del Excel</button><span class="sub" id="msg"></span></div>
+<nav id="nav"></nav><div id="view"></div>
+<dialog id="dlg"><h2 style="margin-top:0">Exportar / importar</h2><div class="sub">CSV con «;» (se abre en Excel). Copia el texto con Ctrl+C.</div><textarea id="csv" readonly></textarea>
+<div class="sub" style="margin-top:8px">Copia de seguridad (JSON). Para restaurar, pega uno aquí y pulsa Importar.</div><textarea id="json"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" onclick="$('#csv').select()">Seleccionar CSV</button><button class="b" onclick="$('#json').select()">Seleccionar JSON</button><button class="b p" onclick="imp()">Importar JSON</button><button class="b" onclick="$('#dlg').close()">Cerrar</button></div></dialog>
+</main>
+<script>
+const DATA={"G":[["1º ESO A","G"],["1º ESO B","G"],["1º ESO C","G"],["2º ESO A","G"],["2º ESO B","G"],["2º ESO C","G"],["3º ESO A","G"],["3º ESO B","G"],["3º ESO C","G"],["3º ESO D","G"],["3º ESO E","G"],["4º ESO X","G"],["4º ESO A","G"],["4º ESO B","G"],["4º ESO C","G"],["1º Bach. BC","G"],["1º Bach. BS","G"],["1º Bach. BX","G"],["1º Bach. X","G"],["2º Bach. BC","G"],["2º Bach. BS","G"],["2º Bach. BX","G"],["2º Bach. X","G"],["1MGA","FP"],["2MGA","FP"],["1SAYF","FP"],["2SAYF","FP"],["1MSYC","FP"],["2MSYC","FP"],["1MIEA","FP"],["2MIEA","FP"],["1SSEA","FP"],["2SSEA","FP"],["1MPCC","FP"],["2MPCC","FP"],["1MAPSD","FP"],["2MAPSD","FP"],["1BFEM","FP"],["1BPYE","FP"],["2PYE","FP"],["2FEM","FP"],["1SER","FP"],["2SER","FP"]],"T":[["AD1","",[23,24,26]],["AD2","",[24,25,26]],["AD3","",[23,24,25,26]],["AD4","",[25,26]],["AD5","",[23,24,25,26]],["AD6","",[23,24,25,26]],["AD7","",[13,14,16,17,20,34]],["AD8","",[]],["ALEM","",[0,1,4,7,12,13,16,20]],["AT1","",[35,36]],["AT2","",[35,36]],["AT3","",[35,36]],["BI1","",[0,1,2,3,15]],["BI2","",[12,13]],["BI3","",[6,7,8,15,19]],["CL1","",[13,17,21]],["DI1","",[1,8,9,12,17,21]],["DI2","",[]],["DI3","",[]],["EF1","",[0,1,6,13,16,20]],["EF2","",[3,4,5,7,8,12,14,15,17]],["EF3","",[]],["EL1","",[30,31]],["EL2","",[29,32]],["EL3","",[30,32]],["EL4","",[30,31,32]],["EL5","",[29,30]],["EL6","",[30,32,41]],["EL7","",[29,42]],["X","",[31,41,42]],["ER2","",[41,42]],["ER3","",[41,42]],["FI1","",[15,16,17,19,20,21]],["FI2","",[]],["FOL1","",[23,26]],["FOL2","",[]],["FOL3","",[33,34,35,36]],["FOL4","",[24,25,38,41]],["FOL5","",[23,27,28,37]],["FOL6","",[29,30,31,42]],["FQ1","",[3,4,5,6,8,14]],["FQ2","",[15,19,21]],["FQ3","",[7,12,13,15]],["FQ4","",[]],["FQ5","",[]],["FR1","",[0,1,2,3,4,5,7,16,20]],["FR2","",[]],["GH1","",[1,2,4,5,9,14]],["GH2","",[7,20,21]],["GH3","",[20,37]],["GH4","",[3,21]],["GH5","",[4,5,13,16,19]],["GH6","",[0,2,7,12,16]],["GH7","",[1,4,6,8,13,40]],["ING1","",[6,14,15,17]],["ING2","",[4,8,13,30,32,42]],["ING3","",[12,19,25,28]],["ING4","",[0,1,2]],["ING5","",[21,23,34,36,39]],["ING6","",[3,5,16,20,40]],["ING7","",[7,9,37,38]],["LC1","",[2,14,21]],["LC2","",[3,5,7,21]],["LC3","",[1,3,4,16,19]],["LC4","",[9,13,15,20]],["LC5","",[12,16,17,20]],["LC6","",[0,1,2]],["LC7","",[6,8,13,14]],["MA1","",[4,9,13]],["MA2","",[7,14,37,40]],["MA3","",[5,12,13,15,19,39]],["MA4","",[0,1,2]],["MA5","",[12,13,16,20]],["MA6","",[14,16,21]],["MA7","",[3,5,6,8]],["SO1","",[27,28,37]],["SO2","",[28,37,40]],["SO3","",[27,28,40]],["SO4","",[27,40]],["SO5","",[27,28,37]],["MU1","",[0,1,2,3,4,5,13]],["OR1","",[]],["OR2","",[38]],["OR3","",[0,2,3,4]],["OR4","",[1,4,37,38,39,40]],["OR4","",[1,4,37,38,39,40]],["OR5","",[]],["OR6","",[]],["PEL1","",[33,34,39]],["PEL2","",[33,34,38]],["PEL3","",[33,34,38,39]],["PEL4","",[34,38,39]],["PEL5","",[33,34,38,39]],["RE1","",[]],["TE1","",[3,4,5,7,9,17,21]],["TE2","",[6,8,12,14]],["TE3","",[4,6,7,12,14,17,19]],["TE4","",[]]]};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='acci-juntas-2627-v1',PAL=['#f59e0b','#06b6d4','#eab308','#22c55e','#ef4444','#a855f7'];
+function fresh(){const R=()=>[{t:'G',n:3},{t:'G',n:3},{t:'G',n:3},{t:'G',n:3},{t:'FP',n:4},{t:'FP',n:6}].map((x,i)=>({...x,nm:'Aula '+(i+1)}));
+const day=()=>({f:'',sg:'16:00',sf:'16:00',p:0,r:R()});
+return{days:[day(),day()],dg:60,df:45,G:DATA.G.map(x=>({n:x[0],t:x[1],tu:''})),T:DATA.T.map(x=>({c:x[0],n:x[1],g:[...x[2]]})),A:{},L:{}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.G)S=fresh();function mig(o){if(!o.E)o.E=Array.from({length:6},(_,i)=>'Directivo/a '+(i+1));o.days.forEach(D=>D.r.forEach((R,i)=>{if(R.l==null)R.l=i}));return o}mig(S);
+let tab='cal',sel=0,SL=[],K={},ts=[],C=[],cg=[],OCC={},pa=null,pb=null;
+const mins=t=>{const[a,b]=(t||'16:00').split(':');return+a*60+ +b},hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const key=(d,r,i)=>d+'-'+r+'-'+i,ty=g=>S.G[g].t=='FP'?'FP':'G';
+const sh=(a,b)=>{let n=0;for(const c of ts[a])if(ts[b].has(c))n++;return n};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function calc(){SL=[];K={};
+S.days.forEach((D,d)=>D.r.forEach((R,r)=>{const du=R.t=='G'?S.dg:S.df,st=mins(R.t=='G'?D.sg:D.sf);for(let i=0;i<R.n;i++){const s=st+i*(du+ +D.p),o={d,r,i,t:R.t,s,e:s+du};SL.push(o);K[key(d,r,i)]=o}}));
+OCC={};for(const g in S.A){const a=S.A[g],k=key(...a);if(!K[k]||K[k].t!=ty(g)||OCC[k]!=null)delete S.A[g];else OCC[k]=+g}
+ts=S.G.map(()=>new Set());S.T.forEach(t=>t.g.forEach(g=>ts[g]&&ts[g].add(t.c)));S.G.forEach((g,i)=>{if(g.tu)ts[i].add(g.tu)});
+C=[];cg=S.G.map(()=>0);const as=Object.keys(S.A).map(Number);
+for(let x=0;x<as.length;x++)for(let y=x+1;y<as.length;y++){const g=as[x],h=as[y],a=K[key(...S.A[g])],b=K[key(...S.A[h])];
+if(a.d!=b.d||a.s>=b.e||b.s>=a.e)continue;for(const c of ts[g])if(ts[h].has(c)){C.push({c,g,h});cg[g]++;cg[h]++}}
+const ag=S.G.map((_,i)=>i).filter(g=>ts[g].size>0);if(pa==null||!ag.includes(pa))pa=ag[0];if(pb==null||!ag.includes(pb))pb=ag[1]}
+const act=g=>ts[g].size>0,tName=c=>{const t=S.T.find(t=>t.c==c);return t&&t.n?t.n:c};
+const slotTxt=g=>{const a=S.A[g];if(!a)return'—';const s=K[key(...a)];return `Día ${a[0]+1} · ${S.days[a[0]].r[a[1]].nm} · ${hm(s.s)}–${hm(s.e)}`};
+function cfTitle(g){return C.filter(x=>x.g==g||x.h==g).map(x=>`${x.c} (${tName(x.c)}) coincide con ${S.G[x.g==g?x.h:x.g].n}`).join('\n')}
+function up(){calc();save();render()}
+function upc(){const b=Object.keys(S.A).length;calc();const a=Object.keys(S.A).length;save();render();if(a<b)say(`${b-a} grupo(s) han perdido su hueco por el cambio. Vuelve a asignarlos.`)}
+function stats(){const A=S.G.map((_,i)=>i).filter(act),as=A.filter(g=>S.A[g]),af=new Set(C.map(x=>x.c)),cap={G:0,FP:0};SL.forEach(s=>cap[s.t]++);
+const need={G:A.filter(g=>ty(g)=='G').length,FP:A.filter(g=>ty(g)=='FP').length},ok=cap.G>=need.G&&cap.FP>=need.FP;
+$('#stats').innerHTML=`<div class="chip"><span class="sub">Grupos activos</span><b>${A.length}</b></div><div class="chip ${as.length==A.length?'o':'w'}"><span class="sub">Asignados</span><b>${as.length}</b></div><div class="chip ${A.length-as.length?'w':''}"><span class="sub">Pendientes</span><b>${A.length-as.length}</b></div><div class="chip ${C.length?'w':'o'}"><span class="sub">Cruces</span><b>${C.length}</b></div><div class="chip"><span class="sub">Docentes afectados</span><b>${af.size}</b></div><div class="chip ${ok?'':'w'}"><span class="sub">Huecos general ${cap.G}/${need.G} · FP ${cap.FP}/${need.FP}</span><b>${ok?'Suficientes':'Faltan huecos'}</b></div>`}
+function render(){stats();$('#nav').innerHTML=[['cal','Calendario'],['pr','Probador'],['co','Coincidencias'],['gr','Grupos y tutores'],['ds','Docentes'],['cx','Cruces ('+C.length+')'],['eq','Equipo directivo'],['aj','Ajustes y líneas']].map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+const sc=[...document.querySelectorAll('#view .tw')].map(e=>e.scrollLeft),y=window.scrollY;$('#view').innerHTML={cal:vCal,pr:vPr,co:vCo,gr:vGr,ds:vDs,cx:vCx,eq:vEq,aj:vAj}[tab]();document.querySelectorAll('#view .tw').forEach((e,i)=>e.scrollLeft=sc[i]||0);window.scrollTo(0,y)}
+function setSlot(d,r,i,v){const k=key(d,r,i),o=OCC[k],prev=v!==''?S.A[v]||null:null;if(o!=null)delete S.A[o];if(v!==''){delete S.A[v];S.A[v]=[d,r,i];if(o!=null&&prev&&o!=+v){S.A[o]=prev;say('Intercambiados '+S.G[o].n+' y '+S.G[v].n)}}up()}
+function lock(g){S.L[g]?delete S.L[g]:S.L[g]=1;up()}
+function vCal(){return S.days.map((D,d)=>{const R=D.r,mx=Math.max(...R.map(x=>x.n));
+let h=`<h2>Día ${d+1}${D.f?' · '+D.f.split('-').reverse().join('/'):' · <span class="tag">sin fecha</span>'} · ${R.length} juntas simultáneas${dupL(d)}</h2><div class="tw"><table><tr><th></th>${R.map((x,r)=>`<th class="lh" style="--lc:${PAL[r]}">${esc(x.nm)} · ${x.t}<div class="t">${esc(lead(x))}</div></th>`).join('')}</tr>`;
+for(let i=0;i<mx;i++){h+=`<tr><th>Junta ${i+1}</th>`;R.forEach((x,r)=>{if(i>=x.n)return h+='<td class="off">—</td>';const s=K[key(d,r,i)],o=OCC[key(d,r,i)],opts=S.G.map((g,gi)=>({g,gi})).filter(({g,gi})=>(g.t=='FP')==(x.t=='FP')&&(act(gi)||o==gi));
+h+=`<td class="cell ${o!=null&&cg[o]?'cx':''}" style="--lc:${PAL[r]}" ${o!=null&&cg[o]?`title="${esc(cfTitle(o))}"`:''}><div class="t">${hm(s.s)}–${hm(s.e)}</div><div style="display:flex;gap:4px"><select onchange="setSlot(${d},${r},${i},this.value)"><option value="">Libre</option>${opts.map(({g,gi})=>`<option value="${gi}" ${o==gi?'selected':''}>${esc(g.n)}${S.A[gi]&&o!=gi?' ·ya asignado':''}</option>`).join('')}</select>${o!=null?`<button class="lk ${S.L[o]?'on':''}" title="Fijar" onclick="lock(${o})">🔒</button>`:''}</div>${o!=null&&cg[o]?`<div class="cf">${cg[o]} cruce${cg[o]>1?'s':''}</div>`:''}</td>`});h+='</tr>'}
+return h+'</table></div>'}).join('')+'<p class="sub">Cada columna es una línea de juntas con su color. En ámbar, grupos que comparten docentes (o tutor) con otro a la misma hora; pasa el cursor para ver quién. 🔒 impide que «Generar propuesta» mueva ese grupo.</p>'}
+function vCo(){const ag=S.G.map((_,i)=>i).filter(act),o=v=>ag.map(g=>`<option value="${g}" ${g==v?'selected':''}>${esc(S.G[g].n)}</option>`).join(''),
+com=pa!=pb?[...ts[pa]].filter(c=>ts[pb].has(c)):[],oth=ag.filter(g=>g!=pa).map(g=>[g,sh(pa,g)]),pos=oth.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),zero=oth.filter(x=>!x[1]);
+return `<div class="row"><label>Grupo 1<select onchange="pa=+this.value;render()">${o(pa)}</select></label><label>Grupo 2<select onchange="pb=+this.value;render()">${o(pb)}</select></label></div>
+<div class="chip ${com.length?'w':'o'}"><b>${com.length}</b> docente(s) en común entre ${esc(S.G[pa].n)} y ${esc(S.G[pb].n)}${com.length?': '+com.map(c=>esc(c+' · '+tName(c))).join('; '):'. Se pueden convocar a la vez.'}</div>
+<h2>Con ${esc(S.G[pa].n)} conviene no coincidir (docentes en común)</h2>${pos.map(([g,n])=>`<span class="pill" onclick="pb=${g};render()">${esc(S.G[g].n)} (${n})</span>`).join('')||'—'}
+<h2>Compatibles con ${esc(S.G[pa].n)} (0 en común)</h2>${zero.map(([g])=>`<span class="pill" onclick="pb=${g};render()">${esc(S.G[g].n)}</span>`).join('')||'—'}
+<h2>Matriz de coincidencias</h2><div class="tw"><table class="mx"><tr><td class="n"></td>${ag.map(g=>`<th>${esc(S.G[g].n)}</th>`).join('')}</tr>${ag.map(g=>`<tr><td class="n">${esc(S.G[g].n)}</td>${ag.map(h=>{const n=g==h?ts[g].size:sh(g,h);return `<td style="${g==h?'background:var(--bg);color:var(--mut)':n?`background:rgba(220,60,40,${Math.min(.12+.07*n,.85)})`:''}" onclick="pa=${g};pb=${h};render()">${n||''}</td>`}).join('')}</tr>`).join('')}</table></div><p class="sub">Cada cifra son los docentes comunes a los dos grupos; la diagonal, el equipo de cada grupo. Toca una celda para ver quiénes son.</p>`}
+var PS=[];
+function togP(g){const i=PS.indexOf(g);i<0?PS.push(g):PS.splice(i,1);render()}
+function parsePS(v){const out=[],bad=[];v.toLowerCase().split(/[\s,;]+/).filter(Boolean).forEach(w=>{let g=-1;const m=w.match(/^([1-4])º?([a-ex])$/),b=w.match(/^([12])º?(bc|bs|bx|x)$/);if(b)g=S.G.findIndex(x=>x.n.toLowerCase()==b[1]+'º bach. '+b[2]);if(g<0&&m)g=S.G.findIndex(x=>x.n.toLowerCase()==m[1]+'º eso '+m[2]);if(g<0)g=S.G.findIndex(x=>x.t=='FP'&&x.n.toLowerCase()==w);if(g<0)bad.push(w);else if(!out.includes(g))out.push(g)});PS=out;render();if(bad.length)say('No reconozco: '+bad.join(', '))}
+function vPr(){const ag=S.G.map((_,i)=>i).filter(act),sl=PS.filter(g=>ag.includes(g)),lv={};
+ag.forEach(g=>{const k=S.G[g].t=='FP'?'Ciclos':S.G[g].n.replace(/ [^ ]+$/,'');(lv[k]=lv[k]||[]).push(g)});
+const pill=(g,on)=>`<span class="pill" style="${on?'background:var(--ac);color:var(--acf);border-color:var(--ac)':''}" onclick="togP(${g})">${esc(S.G[g].n)}</span>`;
+const by={};sl.forEach(g=>ts[g].forEach(c=>(by[c]=by[c]||[]).push(g)));
+const co=Object.keys(by).filter(c=>by[c].length>1).sort(),cr=co.reduce((n,c)=>n+by[c].length*(by[c].length-1)/2,0);
+const rest=ag.filter(g=>!sl.includes(g)).map(g=>[g,sl.reduce((n,h)=>n+sh(g,h),0)]);
+return `<div class="row"><label>Escribir grupos<input placeholder="ej.: 1c 2a 3b 1bx 1mga" size="26" onchange="parsePS(this.value)"></label><button class="b" onclick="PS=[];render()">Vaciar selección</button><span class="sub">Toca los grupos que se reunirían a la vez (uno por línea). El resultado se actualiza al instante.</span></div>`+Object.keys(lv).map(k=>`<div style="margin:6px 0"><span class="t">${esc(k)}</span><br>${lv[k].map(g=>pill(g,sl.includes(g))).join('')}</div>`).join('')+
+`<div class="chip ${co.length?'w':'o'}" style="margin-top:10px"><b>${co.length}</b> docente(s) coinciden · ${cr} cruce(s) · ${sl.length} grupo(s) seleccionados</div>`+
+(co.length?`<div class="tw" style="margin-top:8px"><table><tr><th>Código</th><th>Docente</th><th>Grupos que coinciden</th></tr>${co.map(c=>`<tr><td>${esc(c)}</td><td>${esc(tName(c))}</td><td>${by[c].map(g=>esc(S.G[g].n)).join(', ')}</td></tr>`).join('')}</table></div>`:sl.length>1?'<p>Sin coincidencias: se pueden convocar a la vez. ✅</p>':'')+
+(sl.length?`<h2>Grupos que puedes añadir sin coincidencias</h2>${rest.filter(x=>!x[1]).map(([g])=>pill(g,0)).join('')||'—'}<h2>Los demás, con los cruces que sumarían</h2>${rest.filter(x=>x[1]).sort((a,b)=>a[1]-b[1]).map(([g,n])=>`<span class="pill" onclick="togP(${g})">${esc(S.G[g].n)} (+${n})</span>`).join('')}`:'')}
+function setG(i,f,v){S.G[i][f]=v;up()}
+function setTu(i,v){v=v.trim();if(v&&!S.T.some(t=>t.c==v)){say('Ese código no existe: añádelo antes en Docentes');return render()}setG(i,'tu',v)}
+function vGr(){return `<datalist id="tl">${S.T.map(t=>`<option value="${esc(t.c)}">${esc(t.n)}</option>`).join('')}</datalist><div class="tw"><table><tr><th>N.º</th><th>Grupo</th><th>Tipo</th><th>Tutor/a</th><th>Equipo</th><th>Junta</th><th>Cruces</th><th></th></tr>`+S.G.map((g,i)=>`<tr ${act(i)?'':'style="opacity:.55"'}><td>${i+1}</td><td><b>${esc(g.n)}</b></td><td><select onchange="setG(${i},'t',this.value)"><option value="G" ${g.t!='FP'?'selected':''}>General</option><option value="FP" ${g.t=='FP'?'selected':''}>FP</option></select></td><td><input list="tl" size="7" placeholder="Sin tutor" value="${esc(g.tu)}" onchange="setTu(${i},this.value)">${g.tu?`<div class="t">${esc(tName(g.tu))}</div>`:''}</td><td>${ts[i].size}</td><td>${slotTxt(i)}</td><td>${cg[i]||''}</td><td><button class="lk ${S.L[i]?'on':''}" onclick="lock(${i})">🔒</button> ${S.A[i]?`<button class="b" onclick="delete S.A[${i}];up()">Quitar</button>`:''}</td></tr>`).join('')+'</table></div><p class="sub">Un grupo sin equipo ni tutor queda fuera del calendario (en gris). El tutor asiste aunque no dé clase al grupo.</p>'}
+function togT(t,g,v){const a=S.T[t].g;v?a.includes(g)||a.push(g):a.splice(a.indexOf(g),1);up()}
+function vDs(){const t=S.T[sel],ses=S.G.map((_,g)=>g).filter(g=>S.A[g]&&ts[g].has(t.c)).sort((a,b)=>{const x=K[key(...S.A[a])],y=K[key(...S.A[b])];return x.d-y.d||x.s-y.s});
+return `<div class="row"><label>Código<select onchange="sel=+this.value;render()">${S.T.map((x,i)=>`<option value="${i}" ${i==sel?'selected':''}>${esc(x.c)}${x.n?' · '+esc(x.n):''} (${x.g.length})</option>`).join('')}</select></label><label>Nombre<input value="${esc(t.n)}" onchange="S.T[sel].n=this.value.trim();up()"></label><label>Nuevo código<input id="nc" size="8"></label><button class="b" onclick="addT()">Añadir docente</button></div>
+<h2>Grupos a los que da clase</h2><div class="grid">${S.G.map((g,i)=>`<label><input type="checkbox" ${t.g.includes(i)?'checked':''} onchange="togT(sel,${i},this.checked)">${esc(g.n)}</label>`).join('')}</div>
+<h2>Convocatorias (${ses.length})</h2><div class="tw"><table><tr><th>Día</th><th>Hora</th><th>Línea</th><th>Grupo</th><th>Función</th><th>Cruce</th></tr>${ses.map(g=>{const a=S.A[g],s=K[key(...a)];return `<tr><td>${a[0]+1}</td><td>${hm(s.s)}–${hm(s.e)}</td><td>${esc(S.days[a[0]].r[a[1]].nm)}</td><td>${esc(S.G[g].n)}</td><td>${S.G[g].tu==t.c?'Tutoría':'Docencia'}</td><td>${C.some(x=>x.c==t.c&&(x.g==g||x.h==g))?'<span class="tag">Sí</span>':''}</td></tr>`}).join('')||'<tr><td colspan="6" class="sub">Sin juntas asignadas.</td></tr>'}</table></div>`}
+function addT(){const c=$('#nc').value.trim();if(!c||S.T.some(t=>t.c==c))return say('Código vacío o repetido');S.T.push({c,n:'',g:[]});sel=S.T.length-1;up()}
+function vCx(){if(!C.length)return'<p>No hay cruces con las asignaciones actuales. ✅</p>';const by={};C.forEach(x=>(by[x.c]=by[x.c]||[]).push(x));
+const w=g=>slotTxt(g).replace(/ · [^·]+ · /,' · ');
+return `<div class="tw"><table><tr><th>Código</th><th>Docente</th><th>Cruces</th><th>Grupos que coinciden</th></tr>${Object.keys(by).sort().map(c=>`<tr><td>${esc(c)}</td><td>${esc(tName(c))}</td><td>${by[c].length}</td><td>${by[c].map(x=>`${esc(S.G[x.g].n)} (${w(x.g)}) ↔ ${esc(S.G[x.h].n)} (${w(x.h)})`).join('<br>')}</td></tr>`).join('')}</table></div>`}
+const lead=x=>x.l>=0&&S.E[x.l]?S.E[x.l]:'Sin asignar';
+function dupL(d){const u=S.days[d].r.map(x=>x.l).filter(l=>l>=0),dup=u.some((l,i)=>u.indexOf(l)!=i);return dup?' <span class="tag">⚠ misma persona en dos líneas</span>':''}
+function setL(d,r,v){S.days[d].r[r].l=+v;up()}
+function setE(i,v){S.E[i]=v.trim()||'Directivo/a '+(i+1);up()}
+function vEq(){const ag=S.E.map((_,i)=>{const ses=[];Object.keys(S.A).forEach(g=>{const a=S.A[g],R=S.days[a[0]].r[a[1]];if(R.l==i){const s=K[key(...a)];ses.push({d:a[0],s:s.s,e:s.e,ln:R.nm,g:+g})}});ses.sort((x,y)=>x.d-y.d||x.s-y.s);return{i,ses}});
+return `<h2>Equipo directivo</h2><p class="sub">Hasta 6 personas. En «Ajustes y líneas» eliges, para cada día, cuántas juntas hay a la vez y quién lleva cada una.</p><div class="row">${S.E.map((n,i)=>`<label>Persona ${i+1}<input value="${esc(n)}" onchange="setE(${i},this.value)"></label>`).join('')}</div>`+ag.map(({i,ses})=>`<h2>${esc(S.E[i])} · ${ses.length} junta(s)</h2>`+(ses.length?`<div class="tw"><table><tr><th>Día</th><th>Hora</th><th>Línea</th><th>Grupo</th></tr>${ses.map(x=>`<tr><td>${x.d+1}</td><td>${hm(x.s)}–${hm(x.e)}</td><td>${esc(x.ln)}</td><td>${esc(S.G[x.g].n)}</td></tr>`).join('')}</table></div>`:'<p class="sub">Sin juntas asignadas.</p>')).join('')}
+function setD(d,f,v){S.days[d][f]=v;upc()}
+function setNL(d,v){const r=S.days[d].r;v=+v;if(v<r.length)r.splice(v>=5?4:v,r.length-v);while(r.length<v){const u=r.map(x=>x.l);let l=0;while(u.includes(l)&&l<5)l++;r.push({t:'FP',n:4,nm:'',l})}r.forEach((x,i)=>{if(!x.nm||/^Aula \d+$/.test(x.nm))x.nm='Aula '+(i+1)});upc()}
+function setND(v){v=+v;while(S.days.length<v){const c=JSON.parse(JSON.stringify(S.days[0]));c.f='';S.days.push(c)}S.days.length=v;upc()}
+function setR(d,r,f,v){const R=S.days[d].r[r];R[f]=f=='n'?Math.max(1,Math.min(12,+v||1)):v;if(f=='t')R.n=v=='G'?3:(R.n==3?4:R.n);upc()}
+function vAj(){return `<div class="row"><label>Días de juntas<select onchange="setND(this.value)"><option ${S.days.length==2?'selected':''}>2</option><option ${S.days.length==3?'selected':''}>3</option></select></label></div>`+S.days.map((D,d)=>`<h2>Día ${d+1}${dupL(d)}</h2><div class="row"><label>Fecha<input type="date" value="${D.f}" onchange="setD(${d},'f',this.value)"></label><label>Juntas simultáneas<select onchange="setNL(${d},this.value)">${[1,2,3,4,5,6].map(k=>`<option ${D.r.length==k?'selected':''}>${k}</option>`).join('')}</select></label><label>Inicio general<input type="time" value="${D.sg}" onchange="setD(${d},'sg',this.value)"></label><label>Inicio FP<input type="time" value="${D.sf}" onchange="setD(${d},'sf',this.value)"></label><label>Pausa (min)<input type="number" min="0" style="width:70px" value="${D.p}" onchange="setD(${d},'p',this.value)"></label></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.r.map((R,r)=>`<div class="chip" style="border-left:5px solid ${PAL[r]}"><input size="9" value="${esc(R.nm)}" onchange="setR(${d},${r},'nm',this.value)"> <select onchange="setR(${d},${r},'t',this.value)"><option value="G" ${R.t=='G'?'selected':''}>General</option><option value="FP" ${R.t=='FP'?'selected':''}>FP</option></select> <input type="number" min="1" max="12" style="width:56px" value="${R.n}" onchange="setR(${d},${r},'n',this.value)"> juntas<div class="t" style="margin-top:4px">Lleva <select onchange="setL(${d},${r},this.value)"><option value="-1" ${R.l<0?'selected':''}>Sin asignar</option>${S.E.map((n,i)=>`<option value="${i}" ${R.l==i?'selected':''}>${esc(n)}</option>`).join('')}</select></div></div>`).join('')}</div>`).join('')+
+`<h2>Duración de cada junta</h2><div class="row"><label>General (min)<input type="number" min="15" style="width:80px" value="${S.dg}" onchange="S.dg=+this.value||60;upc()"></label><label>FP (min)<input type="number" min="15" style="width:80px" value="${S.df}" onchange="S.df=+this.value||45;upc()"></label></div><p class="sub">Cada día admite de 1 a 6 juntas simultáneas, una por persona del equipo directivo. Las líneas de modalidades distintas pueden solaparse en el tiempo: los cruces se calculan con las horas reales, incluso solapamientos parciales.</p>`}
+function say(m){$('#msg').textContent=m;setTimeout(()=>{if($('#msg').textContent==m)$('#msg').textContent=''},4000)}
+function auto(full){calc();const SHm=S.G.map((_,g)=>S.G.map((_,h)=>g==h?0:sh(g,h))),idx={};SL.forEach((s,i)=>idx[key(s.d,s.r,s.i)]=i);
+const ov=SL.map(x=>SL.map(y=>x.d==y.d&&x.s<y.e&&y.s<x.e)),byT={G:[],FP:[]};SL.forEach((s,i)=>byT[s.t].push(i));
+const todo=S.G.map((_,i)=>i).filter(act),fix={};for(const g in S.A)if(!full||S.L[g])fix[g]=idx[key(...S.A[g])];
+const cost=(p,g,i,sk)=>{let c=0;for(const h in p)if(h!=g&&h!=sk&&ov[i][p[h]])c+=SHm[g][h];return c};
+const total=p=>{const k=Object.keys(p);let c=0;for(let x=0;x<k.length;x++)for(let y=x+1;y<k.length;y++)if(ov[p[k[x]]][p[k[y]]])c+=SHm[k[x]][k[y]];return c};
+const greedy=()=>{const p={...fix},used=new Set(Object.values(p));let un=0;
+const ord=todo.filter(g=>p[g]==null).map(g=>[g,ts[g].size+Math.random()*4]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+for(const g of ord){let best=-1,bc=1e9;for(const i of byT[ty(g)]){if(used.has(i))continue;const c=cost(p,g,i,-1)+Math.random()*.01;if(c<bc){bc=c;best=i}}if(best<0)un++;else{p[g]=best;used.add(best)}}return{p,un,c:total(p)}};
+let r=greedy();for(let k=0;k<(full?40:0);k++){const q=greedy();if(q.un<r.un||(q.un==r.un&&q.c<r.c))r=q}
+const pos=r.p,at={};for(const g in pos)at[pos[g]]=+g;const free=Object.keys(pos).filter(g=>!(g in fix)).map(Number);
+let cur=total(pos),best=cur,bp={...pos};const N=full?80000:30000;
+for(let t=0;t<N&&free.length;t++){const T=2*(1-t/N)+.05,g=free[Math.random()*free.length|0],L=byT[ty(g)],j=L[Math.random()*L.length|0],i=pos[g];if(j==i)continue;const h=at[j];if(h!=null&&(h in fix))continue;
+const d=h==null?cost(pos,g,j,-1)-cost(pos,g,i,-1):cost(pos,g,j,h)+cost(pos,h,i,g)-cost(pos,g,i,h)-cost(pos,h,j,g);
+if(d<=0||Math.random()<Math.exp(-d/T)){pos[g]=j;at[j]=g;if(h!=null){pos[h]=i;at[i]=h}else delete at[i];cur+=d;if(cur<best){best=cur;bp={...pos}}}}
+S.A={};for(const g in bp){const s=SL[bp[g]];S.A[g]=[s.d,s.r,s.i]}up();say(r.un?`Faltan huecos para ${r.un} grupo(s). Añade juntas por línea en Ajustes.`:`Hecho: ${C.length} cruces.`)}
+function clearAll(){for(const g in S.A)if(!S.L[g])delete S.A[g];up();say('Calendario vaciado (se conservan los 🔒)')}
+function resetAll(){if($('#msg').dataset.r!='1'){$('#msg').dataset.r='1';say('Pulsa otra vez para restaurar y perder los cambios');setTimeout(()=>$('#msg').dataset.r='',4000);return}S=mig(fresh());$('#msg').dataset.r='';up();say('Datos restaurados')}
+function openIO(){calc();const rows=[['Día','Fecha','Inicio','Fin','Línea','Lleva','Grupo','Tutor/a','Cruces']];
+Object.keys(S.A).map(Number).sort((a,b)=>{const x=K[key(...S.A[a])],y=K[key(...S.A[b])];return x.d-y.d||x.s-y.s||S.A[a][1]-S.A[b][1]}).forEach(g=>{const a=S.A[g],s=K[key(...a)];rows.push([a[0]+1,S.days[a[0]].f,hm(s.s),hm(s.e),S.days[a[0]].r[a[1]].nm,lead(S.days[a[0]].r[a[1]]),S.G[g].n,S.G[g].tu?tName(S.G[g].tu):'',cg[g]])});
+$('#csv').value=rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\n');$('#json').value=JSON.stringify(S);$('#dlg').showModal()}
+function imp(){try{const o=JSON.parse($('#json').value);if(!o.G||!o.T||!o.days)throw 0;S=mig(o);$('#dlg').close();up();say('Importado')}catch(e){say('JSON no válido')}}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));calc();render();
+</script></body></html>
